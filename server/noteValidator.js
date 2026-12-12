@@ -66,7 +66,7 @@ function normalizeResult(candidate) {
   };
 }
 
-export function createNoteValidator({ apiKey, model = "openai:gpt@5-nano", fetchImpl = fetch } = {}) {
+export function createNoteValidator({ apiKey, model = "openai:gpt@6-luna", fetchImpl = fetch } = {}) {
   return async (req, res) => {
     const reply = (status, body) => {
       res.writeHead(status, { "Content-Type": "application/json", "Cache-Control": "no-store" });
@@ -89,7 +89,7 @@ export function createNoteValidator({ apiKey, model = "openai:gpt@5-nano", fetch
         body: JSON.stringify({
           model,
           max_completion_tokens: 1000,
-          reasoning_effort: "minimal",
+          reasoning_effort: "low",
           messages: [
             { role: "system", content: VALIDATION_INSTRUCTIONS },
             { role: "user", content: `Title:\n${input.title}\n\nDescription:\n${input.description}\n\nActual note content:\n<note-content>\n${input.content}\n</note-content>` },

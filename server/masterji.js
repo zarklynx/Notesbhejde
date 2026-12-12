@@ -4,7 +4,7 @@ import { createOcrHandler } from './ocr.js'
 import { createNoteValidator } from './noteValidator.js'
 import { chatPlan, requestedLanguage } from '../src/components/masterji/chatPolicy.js'
 
-export function createMasterjiHandler({ apiKey, model = 'openai:gpt@5-nano', fetchImpl = fetch } = {}) {
+export function createMasterjiHandler({ apiKey, model = 'openai:gpt@6-luna', fetchImpl = fetch } = {}) {
   return async (req, res) => {
     const reply = (status, body) => { res.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(body)) }
     if (req.method !== 'POST') return reply(405, { error: 'Use POST for chat.' })
@@ -18,7 +18,7 @@ export function createMasterjiHandler({ apiKey, model = 'openai:gpt@5-nano', fet
       if (!note || typeof note.content !== 'string' || note.content.length > 30000 || !Array.isArray(messages) || !messages.length || messages.length > 12 || messages.some(m => !['user', 'assistant'].includes(m.role) || typeof m.content !== 'string' || m.content.length > 5000) || messages.at(-1).role !== 'user') return reply(400, { error: 'Invalid note or conversation.' })
       const plan = chatPlan(messages.at(-1).content,note.content)
       const language = [...messages].reverse().filter(m=>m.role==='user').map(m=>requestedLanguage(m.content)).find(Boolean) || 'English'
-      if (preferFast === true) plan.effort = 'minimal'
+      if (preferFast === true) plan.effort = 'low'
       if (plan.reply) return reply(200, { answer: plan.reply, mode: plan.mode || 'instant' })
       const upstream = await fetchImpl('https://api.runware.ai/v1/chat/completions', {
         method: 'POST', headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(45000),
