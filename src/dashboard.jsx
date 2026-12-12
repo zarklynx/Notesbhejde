@@ -15,6 +15,7 @@ import BannerImg from "./assets/BannerNoteApp.webp";
 import { ChatRooms, ProfileDialog } from './components/Community';
 import ProfileAvatar from './components/ProfileAvatar';
 import LoadingState from './components/LoadingState';
+import DashboardFooter from './components/DashboardFooter';
 import { watchItems, saveNote, unsaveNote, toggleFavourite, recordRecent, createFolder, deleteFolder, indexNotes, watchStats, removeNoteActivity } from './services/community';
 
 const categories = [
@@ -246,29 +247,7 @@ function Dashboard() {
         </div>
       </div>
 
-      <footer className="footer_section">
-        <div className="footer-brand">
-          <h2>Notes<span>bhejde</span></h2>
-          <p>Learn • Share • Grow</p>
-        </div>
-
-        <div className="footer-links">
-          <a href="/">Home</a>
-          <a href="/notes">My Notes</a>
-          <a href="/groups">Study Groups</a>
-          <a href="/help">Help</a>
-          <a href="/contact">Contact</a>
-        </div>
-
-        <div className="footer-bottom">
-          <p>© 2026 NoteShare</p>
-          <div>
-            <a href="#">Instagram</a>
-            <a href="#">LinkedIn</a>
-            <a href="#">GitHub</a>
-          </div>
-        </div>
-      </footer>
+      <DashboardFooter onHome={goHome} onMyNotes={() => setShowMyNotes(true)} />
 
       {/* popups */}
       <Suspense fallback={<div className="community-overlay"><LoadingState label="Opening your notes" skeleton /></div>}>
