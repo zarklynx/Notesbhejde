@@ -2,6 +2,7 @@ import LoadingState from './LoadingState'
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { createNote, validateNote } from "../api";
+import { normalizeNoteFile, readNoteFile } from "./noteFileText";
 import "./AddNotesCss.css";
 
 function AddNotes({ onClose, onAdd }) {
@@ -23,20 +24,6 @@ function AddNotes({ onClose, onAdd }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
 
-  const actualContent = async () => {
-    if (content.trim()) return content.trim();
-    if (file?.type === "application/pdf") {
-      const url = URL.createObjectURL(file);
-      try {
-        const { readPdfText } = await import("./masterji/pdfText");
-        return await readPdfText(url);
-      } finally {
-        URL.revokeObjectURL(url);
-      }
-    }
-    throw new Error("Paste the note content below or upload a PDF so its text can be read.");
-  };
-
   const handleSubmit = async () => {
     if (!title.trim() || !subject || !description.trim()) {
       setError("Please enter a title, description, and subject.");
@@ -47,7 +34,7 @@ function AddNotes({ onClose, onAdd }) {
     setLoading(true);
     try {
       if (!validation) {
-        const extractedContent = await actualContent();
+        const extractedContent = content.trim() || await readNoteFile(file);
         const result = await validateNote({ title: title.trim(), description: description.trim(), content: extractedContent });
         setValidation({ ...result, content: extractedContent });
         return;
@@ -87,7 +74,8 @@ function AddNotes({ onClose, onAdd }) {
               type="text"
               placeholder="Enter note title..."
               value={title}
-              onChange={(e) => setTitle(e.target.value)}
+              disabled={loading}
+              onChange={(e) => { setTitle(e.target.value); setValidation(null); }}
             />
           </div>
 
@@ -111,7 +99,8 @@ function AddNotes({ onClose, onAdd }) {
             <textarea
               placeholder="Tell students about your notes..."
               value={description}
-              onChange={(e) => setDescription(e.target.value)}
+              disabled={loading}
+              onChange={(e) => { setDescription(e.target.value); setValidation(null); }}
             ></textarea>
           </div>
 
@@ -119,8 +108,9 @@ function AddNotes({ onClose, onAdd }) {
             <label>Note Content</label>
             <textarea
               className="an-content"
-              placeholder="Paste the note text here, or choose a PDF and it will be extracted automatically..."
+              placeholder="Optional when uploading a file. Paste text here to use it for validation."
               value={content}
+              disabled={loading}
               onChange={(e) => { setContent(e.target.value); setValidation(null); }}
             ></textarea>
           </div>
@@ -136,11 +126,13 @@ function AddNotes({ onClose, onAdd }) {
                 type="file"
                 accept=".pdf,.docx,.pptx,image/*"
                 hidden
-                onChange={(e) => { setFile(e.target.files[0] || null); setValidation(null); }}
+                disabled={loading}
+                onChange={(e) => { setFile(normalizeNoteFile(e.target.files[0] || null)); setValidation(null); }}
               />
               <button
                 type="button"
                 className="an-browse"
+                disabled={loading}
                 onClick={() => fileRef.current.click()}
               >
                 {file ? "Change File" : "Browse File"}
