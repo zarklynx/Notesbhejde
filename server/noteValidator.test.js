@@ -3,7 +3,12 @@ import assert from "node:assert/strict";
 import { Readable } from "node:stream";
 import { createNoteValidator } from "./noteValidator.js";
 
-async function call(body, fetchImpl = async () => ({ ok: true, json: async () => ({ choices: [{ message: { content: JSON.stringify({ isMatch: true, score: 91, confidence: "high", reason: "The content covers the described concepts.", matchedTopics: ["Processes"], missingTopics: [], extraTopics: [] }) } }] }) })) {
+async function call(body, fetchImpl = async (_url, options) => {
+  const payload = JSON.parse(options.body);
+  assert.equal(payload.model, "openai:gpt@6-luna");
+  assert.equal(payload.reasoning_effort, "low");
+  return { ok: true, json: async () => ({ choices: [{ message: { content: JSON.stringify({ isMatch: true, score: 91, confidence: "high", reason: "The content covers the described concepts.", matchedTopics: ["Processes"], missingTopics: [], extraTopics: [] }) } }] }) };
+}) {
   const req = Readable.from([JSON.stringify(body)]);
   req.method = "POST";
   let status;

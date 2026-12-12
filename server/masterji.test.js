@@ -36,7 +36,8 @@ test('sends note context and returns the provider answer', async () => {
   const response = await call({ apiKey: 'test', fetchImpl: async (url, options) => {
     assert.equal(url, 'https://api.runware.ai/v1/chat/completions')
     const payload = JSON.parse(options.body)
-    assert.equal(payload.model, 'openai:gpt@5-nano')
+    assert.equal(payload.model, 'openai:gpt@6-luna')
+    assert.equal(payload.reasoning_effort, 'low')
     assert.ok(payload.messages.some(m => m.role === 'system' && m.content.includes('Do not force every answer into points')))
     assert.ok(payload.messages.some(m => m.role === 'system' && m.content.includes('deeper reasoning does NOT require a longer visible answer')))
     assert.ok(payload.messages.some(m => m.role === 'system' && m.content.includes('Do not add unsolicited quizzes')))
@@ -56,7 +57,7 @@ test('greetings are instant and never call the provider', async () => {
   assert.equal(response.result.mode, 'instant')
 })
 test('routes simple and complex questions without swallowing mixed greetings', () => {
-  assert.equal(chatPlan('Summarize these notes').effort, 'minimal')
+  assert.equal(chatPlan('Summarize these notes').effort, 'low')
   assert.equal(chatPlan('Solve this step by step').effort, 'medium')
   assert.equal(chatPlan('hi, summarize these notes').reply, undefined)
 })
@@ -71,7 +72,7 @@ test('complex questions request medium reasoning and a larger output budget', as
 })
 test('fast scanned-note answers bypass deeper reasoning', async () => {
   const response = await call({ apiKey: 'test', fetchImpl: async (_, options) => {
-    assert.equal(JSON.parse(options.body).reasoning_effort, 'minimal')
+    assert.equal(JSON.parse(options.body).reasoning_effort, 'low')
     return { ok: true, json: async () => ({ choices: [{ message: { content: 'Quick explanation.' } }] }) }
   } }, { ...body, preferFast: true, messages: [{ role: 'user', content: 'Explain why this works' }] })
   assert.equal(response.status, 200)
